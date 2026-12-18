@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Planner</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fd;
+  color: #263247;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 190px;
+  background: white;
+  padding: 25px 15px;
+  border-right: 1px solid #e5eaf2;
+  flex-shrink: 0;
+}
+
+.logo {
+  text-align: center;
+  color: #347fe0;
+  font-size: 23px;
+  font-weight: bold;
+  margin-bottom: 45px;
+}
+
+.nav button {
+  display: block;
+  width: 100%;
+  padding: 14px 10px;
+  margin: 12px 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #738096;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav button.active,
+.nav button:hover {
+  background: #eaf2ff;
+  color: #347fe0;
+}
+
+main {
+  flex: 1;
+  padding: 30px;
+  min-width: 0;
+}
+
+header h1 {
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+header p {
+  color: #8994a5;
+  font-size: 17px;
+}
+
+.date {
+  display: inline-block;
+  margin: 25px 0;
+  padding: 17px 25px;
+  background: white;
+  border-radius: 15px;
+  color: #347fe0;
+  font-weight: bold;
+}
+
+.welcome {
+  background: linear-gradient(120deg,#347fe0,#68a9f6);
+  color: white;
+  padding: 35px;
+  border-radius: 25px;
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.welcome p {
+  font-size: 17px;
+  opacity: .95;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 3px 15px rgba(40,70,120,.04);
+  margin-bottom: 20px;
+}
+
+.stat-label {
+  color: #8994a5;
+  font-size: 16px;
+}
+
+.stat-number {
+  color: #347fe0;
+  font-size: 32px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+.section h2 {
+  margin-bottom: 20px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  margin: 8px 0;
+  font-size: 15px;
+  background: white;
+}
+
+.primary {
+  background: #347fe0;
+  color: white;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 10px;
+  margin-top: 10px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.primary:hover {
+  background: #2466bd;
+}
+
+.task, .goal, .schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  background: #f5f8ff;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+.task-info {
+  flex: 1;
+}
+
+.task small, .goal small {
+  display: block;
+  color: #8994a5;
+  margin-top: 5px;
+}
+
+.completed {
+  text-decoration: line-through;
+  opacity: .5;
+}
+
+.delete {
+  border: none;
+  background: #ffe9e9;
+  color: #e05252;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.progress-track {
+  background: #e9edf5;
+  height: 14px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #347fe0;
+  transition: width .3s;
+}
+
+.empty {
+  color: #929daf;
+  padding: 15px 0;
+}
+
+@media(max-width:650px) {
+  .app {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+    border-right: none;
+    border-bottom: 1px solid #e5eaf2;
+  }
+
+  .logo {
+    margin: 5px 0 12px;
+    font-size: 20px;
+  }
+
+  .nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .nav button {
+    min-width: max-content;
+    width: auto;
+    margin: 0;
+    text-align: center;
+    padding: 12px;
+  }
+
+  main {
+    padding: 20px 15px;
+  }
+
+  header h1 {
+    font-size: 29px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .welcome {
+    padding: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">Life Planner</div>
+
+  <nav class="nav">
+    <button class="active" onclick="showPage('home',this)">🏠 Home</button>
+    <button onclick="showPage('tasks',this)">📝 Tasks</button>
+    <button onclick="showPage('schedule',this)">🕒 Schedule</button>
+    <button onclick="showPage('progress',this)">📊 Progress</button>
+    <button onclick="showPage('goals',this)">🎯 Goals</button>
+  </nav>
+</aside>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="section active">
+
+<header>
+  <h1>Dashboard</h1>
+  <p>Plan your day. Build your future.</p>
+</header>
+
+<div class="date" id="today"></div>
+
+<div class="welcome">
+  <h2>Welcome to Life Planner 👋</h2>
+  <p>Every great achievement starts with a plan.</p>
+</div>
+
+<div class="stats">
+  <div class="card">
+    <div class="stat-label">Total Tasks</div>
+    <div class="stat-number" id="total">0</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Completed</div>
+    <div class="stat-number" id="done">0</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Remaining</div>
+    <div class="stat-number" id="remaining">0</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Daily Progress</h2>
+  <div class="progress-track">
+    <div class="progress-fill" id="homeBar"></div>
+  </div>
+  <p id="homePercent">0% completed</p>
+</div>
+
+</section>
+
+<!-- TASKS -->
+<section id="tasks" class="section">
+  <h2>📝 My Tasks</h2>
+
+  <div class="card">
+    <h3>Add a New Task</h3>
+    <input id="taskName" placeholder="What do you need to do?">
+    <select id="taskPriority">
+      <option value="Normal">Normal Priority</option>
+      <option value="High">High Priority</option>
+      <option value="Low">Low Priority</option>
+    </select>
+    <input type="date" id="taskDate">
+    <button class="primary" onclick="addTask()">+ Add Task</button>
+  </div>
+
+  <div class="card">
+    <h3>Your Tasks</h3>
+    <div id="taskList"></div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule" class="section">
+  <h2>🕒 Daily Schedule</h2>
+
+  <div class="card">
+    <h3>Plan Your Time</h3>
+    <input id="scheduleTime" type="time">
+    <input id="scheduleName" placeholder="Activity name">
+    <button class="primary" onclick="addSchedule()">+ Add Activity</button>
+  </div>
+
+  <div class="card">
+    <h3>Your Daily Activities</h3>
+    <div id="scheduleList"></div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress" class="section">
+  <h2>📊 Your Progress</h2>
+
+  <div class="card">
+    <h3>Task Completion</h3>
+    <div class="stat-number" id="progressPercent">0%</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+    <p id="progressMessage">Start completing your tasks!</p>
+  </div>
+
+  <div class="card">
+    <h3>Statistics</h3>
+    <p id="progressStats">You have not added any tasks yet.</p>
+  </div>
+</section>
+
+<!-- GOALS -->
+<section id="goals" class="section">
+  <h2>🎯 My Goals</h2>
+
+  <div class="card">
+    <h3>Set a New Goal</h3>
+    <input id="goalName" placeholder="What do you want to achieve?">
+    <input type="date" id="goalDate">
+    <button class="primary" onclick="addGoal()">+ Add Goal</button>
+  </div>
+
+  <div class="card">
+    <h3>My Goals</h3>
+    <div id="goalList"></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("lpTasks") || "[]");
+let schedules = JSON.parse(localStorage.getItem("lpSchedules") || "[]");
+let goals = JSON.parse(localStorage.getItem("lpGoals") || "[]");
+
+function saveData() {
+  localStorage.setItem("lpTasks", JSON.stringify(tasks));
+  localStorage.setItem("lpSchedules", JSON.stringify(schedules));
+  localStorage.setItem("lpGoals", JSON.stringify(goals));
+}
+
+function showPage(page,button) {
+  document.querySelectorAll(".section").forEach(s => {
+    s.classList.remove("active");
+  });
+
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+}
+
+function addTask() {
+  const name = document.getElementById("taskName").value.trim();
+
+  if (!name) {
+    alert("Please enter a task!");
+    return;
+  }
+
+  tasks.push({
+    id: Date.now(),
+    name,
+    priority: document.getElementById("taskPriority").value,
+    date: document.getElementById("taskDate").value,
+    done: false
+  });
+
+  document.getElementById("taskName").value = "";
+  saveData();
+  render();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(t =>
+    t.id === id ? {...t, done: !t.done} : t
+  );
+  saveData();
+  render();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveData();
+  render();
+}
+
+function addSchedule() {
+  const name = document.getElementById("scheduleName").value.trim();
+  const time = document.getElementById("scheduleTime").value;
+
+  if (!name || !time) {
+    alert("Enter an activity and time!");
+    return;
+  }
+
+  schedules.push({id: Date.now(),name,time});
+  document.getElementById("scheduleName").value = "";
+  document.getElementById("scheduleTime").value = "";
+
+  saveData();
+  render();
+}
+
+function deleteSchedule(id) {
+  schedules = schedules.filter(s => s.id !== id);
+  saveData();
+  render();
+}
+
+function addGoal() {
+  const name = document.getElementById("goalName").value.trim();
+
+  if (!name) {
+    alert("Enter your goal!");
+    return;
+  }
+
+  goals.push({
+    id: Date.now(),
+    name,
+    date: document.getElementById("goalDate").value,
+    done: false
+  });
+
+  document.getElementById("goalName").value = "";
+  saveData();
+  render();
+}
+
+function toggleGoal(id) {
+  goals = goals.map(g =>
+    g.id === id ? {...g,done:!g.done} : g
+  );
+  saveData();
+  render();
+}
+
+function deleteGoal(id) {
+  goals = goals.filter(g => g.id !== id);
+  saveData();
+  render();
+}
+
+function render() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const remaining = total - done;
+  const percent = total ? Math.round(done / total * 100) : 0;
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("done").textContent = done;
+  document.getElementById("remaining").textContent = remaining;
+
+  document.getElementById("homeBar").style.width = percent + "%";
+  document.getElementById("homePercent").textContent = percent + "% completed";
+
+  document.getElementById("progressPercent").textContent = percent + "%";
+  document.getElementById("progressBar").style.width = percent + "%";
+
+  document.getElementById("progressMessage").textContent =
+    percent === 100 && total > 0
+      ? "Amazing! All tasks completed!"
+      : "Keep going. Every step counts!";
+
+  document.getElementById("progressStats").textContent =
+    total + " total tasks, " + done + " completed, " + remaining + " remaining.";
+
+  const taskList = document.getElementById("taskList");
+
+  taskList.innerHTML = tasks.length ? tasks.map(t => `
+    <div class="task">
+      <input type="checkbox" style="width:20px"
+        ${t.done ? "checked" : ""}
+        onchange="toggleTask(${t.id})">
+      <div class="task-info ${t.done ? "completed" : ""}">
+        <strong>${escapeHTML(t.name)}</strong>
+        <small>${escapeHTML(t.priority)} Priority ${t.date ? " • " + escapeHTML(t.date) : ""}</small>
+      </div>
+      <button class="delete" onclick="deleteTask(${t.id})">Delete</button>
+    </div>
+  `).join("") : '<p class="empty">No tasks yet. Add your first task!</p>';
+
+  const scheduleList = document.getElementById("scheduleList");
+
+  const sorted = [...schedules].sort((a,b) => a.time.localeCompare(b.time));
+
+  scheduleList.innerHTML = sorted.length ? sorted.map(s => `
+    <div class="schedule-item">
+      <strong>${escapeHTML(s.time)}</strong>
+      <span style="flex:1">${escapeHTML(s.name)}</span>
+      <button class="delete" onclick="deleteSchedule(${s.id})">Delete</button>
+    </div>
+  `).join("") : '<p class="empty">No activities planned yet.</p>';
+
+  const goalList = document.getElementById("goalList");
+
+  goalList.innerHTML = goals.length ? goals.map(g => `
+    <div class="goal">
+      <input type="checkbox" style="width:20px"
+        ${g.done ? "checked" : ""}
+        onchange="toggleGoal(${g.id})">
+      <div class="task-info ${g.done ? "completed" : ""}">
+        <strong>${escapeHTML(g.name)}</strong>
+        <small>${g.date ? "Target: " + escapeHTML(g.date) : "No deadline set"}</small>
+      </div>
+      <button class="delete" onclick="deleteGoal(${g.id})">Delete</button>
+    </div>
+  `).join("") : '<p class="empty">No goals yet. Set your first goal!</p>';
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("en-GB", {
+    day:"numeric",month:"short",year:"numeric"
+  });
+
+render();
+</script>
+
+</body>
+</html>
